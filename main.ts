@@ -9,6 +9,11 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const LINE =
   "I'm spending my last 1% on this sentence instead of your 6 a.m. alarm. Good luck Monday.";
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", LINE, "utf8");
-console.log(`wrote ${LINE.length} chars to /output/entry.txt`);
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(outDir, { recursive: true });
+// Gate: exactly one line, 1-159 chars, no trailing newline.
+if (LINE.length < 1 || LINE.length > 159 || LINE.includes("\n")) {
+  throw new Error(`line gate failed: ${LINE.length} chars`);
+}
+writeFileSync(`${outDir}/entry.txt`, LINE, "utf8");
+console.log(`wrote ${LINE.length} chars to ${outDir}/entry.txt`);
